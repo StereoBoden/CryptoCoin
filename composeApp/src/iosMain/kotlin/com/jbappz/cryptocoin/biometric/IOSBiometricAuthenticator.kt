@@ -73,9 +73,9 @@ class IOSBiometricAuthenticator : BiometricAuthenticator {
         }
     }
 
-    override suspend fun authenticate(promptInfo: BiometricPromptInfo): BiometricResult {
+    override suspend fun authenticate(): BiometricResult {
         val context = LAContext()
-        val reason = promptInfo.description ?: promptInfo.subtitle ?: promptInfo.title
+        val reason = "Use biometrics to secure your CryptoCoin account"
 
         return suspendCancellableCoroutine { continuation ->
             context.evaluatePolicy(

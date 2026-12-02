@@ -1,7 +1,6 @@
 package com.jbappz.cryptocoin.biometric.ui
 
 import com.jbappz.cryptocoin.biometric.BiometricAuthenticator
-import com.jbappz.cryptocoin.biometric.BiometricPromptInfo
 import com.jbappz.cryptocoin.biometric.BiometricResult
 import com.jbappz.cryptocoin.biometric.BiometricStatus
 import com.jbappz.cryptocoin.biometric.BiometricType
@@ -162,6 +161,6 @@ class BiometricViewModelTest {
 
         override fun getBiometricType(): BiometricType = biometricType
 
-        override suspend fun authenticate(promptInfo: BiometricPromptInfo): BiometricResult = authResult
+        override suspend fun authenticate(): BiometricResult = authResult
     }
 }

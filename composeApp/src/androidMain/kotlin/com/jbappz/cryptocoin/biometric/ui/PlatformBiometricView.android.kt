@@ -134,7 +134,6 @@ actual fun PlatformBiometricView(
                             is BiometricResult.NotAvailable -> "Biometric hardware unavailable"
                             is BiometricResult.NotEnrolled -> "No biometrics registered on device"
                             is BiometricResult.Error -> result.message
-                            else -> ""
                         },
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium,

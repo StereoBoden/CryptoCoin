@@ -32,10 +32,10 @@ class BiometricViewModel(
         }
     }
 
-    fun authenticate(promptInfo: BiometricPromptInfo = BiometricPromptInfo()) {
+    fun authenticate() {
         viewModelScope.launch {
             _state.update { it.copy(isAuthenticating = true, authResult = null) }
-            val result = authenticator.authenticate(promptInfo)
+            val result = authenticator.authenticate()
             _state.update {
                 it.copy(
                     isAuthenticating = false,

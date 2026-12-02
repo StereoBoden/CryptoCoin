@@ -5,12 +5,12 @@ import android.os.Build
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
 class AndroidBiometricAuthenticator(
     private val context: Context,
-    private val activityProvider: ActivityProvider
 ) : BiometricAuthenticator {
 
     override fun checkStatus(): BiometricStatus {
@@ -39,12 +39,9 @@ class AndroidBiometricAuthenticator(
         return BiometricType.NONE
     }
 
-    override suspend fun authenticate(promptInfo: BiometricPromptInfo): BiometricResult {
-        val activity = activityProvider.currentActivity
-            ?: return BiometricResult.Error("No active Activity found to host BiometricPrompt")
-
+    override suspend fun authenticate(): BiometricResult {
         return suspendCancellableCoroutine { continuation ->
-            val executor = ContextCompat.getMainExecutor(activity)
+            val executor = ContextCompat.getMainExecutor(context)
             val callback = object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     if (continuation.isActive) {
@@ -75,23 +72,18 @@ class AndroidBiometricAuthenticator(
                 }
             }
 
-            val prompt = BiometricPrompt(activity, executor, callback)
-            val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.BIOMETRIC_WEAK
-            val builder = BiometricPrompt.PromptInfo.Builder()
-                .setTitle(promptInfo.title)
-                .setNegativeButtonText(promptInfo.negativeButtonText)
-                .setAllowedAuthenticators(authenticators)
-
-            promptInfo.subtitle?.let { builder.setSubtitle(it) }
-            promptInfo.description?.let { builder.setDescription(it) }
-
-            val info = builder.build()
+            val prompt = BiometricPrompt(context as FragmentActivity, executor, callback)
+            val promptInfo = BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Biometric Authentication")
+                .setSubtitle("Authenticate using biometrics")
+                .setNegativeButtonText("Cancel")
+                .build()
 
             continuation.invokeOnCancellation {
                 prompt.cancelAuthentication()
             }
 
-            prompt.authenticate(info)
+            prompt.authenticate(promptInfo)
         }
     }
 }
