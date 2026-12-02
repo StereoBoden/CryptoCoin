@@ -7,5 +7,5 @@ import androidx.compose.ui.Modifier
 expect fun PlatformBiometricScreenContent(
     state: BiometricState,
     onAuthenticateClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier,
 )

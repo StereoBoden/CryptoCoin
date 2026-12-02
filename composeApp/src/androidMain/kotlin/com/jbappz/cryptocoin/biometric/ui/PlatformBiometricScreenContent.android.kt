@@ -30,12 +30,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jbappz.cryptocoin.biometric.BiometricResult
 import com.jbappz.cryptocoin.biometric.BiometricStatus
+import com.jbappz.cryptocoin.theme.CryptoCoinTheme
+import com.jbappz.cryptocoin.theme.LightDarkPreview
 
 @Composable
 actual fun PlatformBiometricScreenContent(
     state: BiometricState,
     onAuthenticateClick: () -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
 ) {
     Scaffold(
         modifier = modifier
@@ -144,3 +146,48 @@ actual fun PlatformBiometricScreenContent(
         }
     }
 }
+
+@LightDarkPreview
+@Composable
+fun PlatformBiometricScreenContentAndroidPreview() {
+    CryptoCoinTheme {
+        PlatformBiometricScreenContent(
+            state = BiometricState(
+                status = BiometricStatus.AVAILABLE
+            ),
+            onAuthenticateClick = {},
+            modifier = Modifier
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+fun PlatformBiometricScreenContentAndroidAuthenticatingPreview() {
+    CryptoCoinTheme {
+        PlatformBiometricScreenContent(
+            state = BiometricState(
+                status = BiometricStatus.AVAILABLE,
+                isAuthenticating = true
+            ),
+            onAuthenticateClick = {},
+            modifier = Modifier
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+fun PlatformBiometricScreenContentAndroidErrorPreview() {
+    CryptoCoinTheme {
+        PlatformBiometricScreenContent(
+            state = BiometricState(
+                status = BiometricStatus.AVAILABLE,
+                authResult = BiometricResult.Failed
+            ),
+            onAuthenticateClick = {},
+            modifier = Modifier
+        )
+    }
+}
+
