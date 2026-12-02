@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,10 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jbappz.cryptocoin.biometric.BiometricResult
 import com.jbappz.cryptocoin.biometric.BiometricStatus
-import com.jbappz.cryptocoin.biometric.BiometricType
 
 @Composable
-actual fun PlatformBiometricView(
+actual fun PlatformBiometricScreenContent(
     state: BiometricState,
     onAuthenticateClick: () -> Unit,
     modifier: Modifier
@@ -48,30 +48,22 @@ actual fun PlatformBiometricView(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Apple Biometric Emblem
+            // Android App Emblem
             Box(
                 modifier = Modifier
                     .size(96.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF0A84FF).copy(alpha = 0.15f)),
+                    .background(Color(0xFF3DDC84).copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
                         .size(72.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF0A84FF)),
+                        .background(Color(0xFF2E6B4B)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = when (state.biometricType) {
-                            BiometricType.FACE_ID -> "👤"
-                            BiometricType.TOUCH_ID -> "👆"
-                            BiometricType.OPTIC_ID -> "👁️"
-                            else -> ""
-                        },
-                        fontSize = 36.sp
-                    )
+                    Text("🤖", fontSize = 40.sp)
                 }
             }
 
@@ -88,12 +80,7 @@ actual fun PlatformBiometricView(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = when (state.biometricType) {
-                    BiometricType.FACE_ID -> "Log in with Face ID"
-                    BiometricType.TOUCH_ID -> "Log in with Touch ID"
-                    BiometricType.OPTIC_ID -> "Log in with Optic ID"
-                    else -> "Log in with Apple Biometrics"
-                },
+                text = "Log in using Android Biometrics",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -104,12 +91,12 @@ actual fun PlatformBiometricView(
             // Action or Loading
             if (state.isAuthenticating) {
                 CircularProgressIndicator(
-                    color = Color(0xFF0A84FF),
+                    color = Color(0xFF3DDC84),
                     modifier = Modifier.size(44.dp)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Evaluating LAContext Policy...",
+                    text = "Confirming identity...",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -118,31 +105,18 @@ actual fun PlatformBiometricView(
                     onClick = onAuthenticateClick,
                     enabled = state.status == BiometricStatus.AVAILABLE,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF0A84FF),
+                        containerColor = Color(0xFF2E6B4B),
                         contentColor = Color.White
                     ),
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
                 ) {
-                    Text(
-                        text = when (state.biometricType) {
-                            BiometricType.FACE_ID -> "👤"
-                            BiometricType.TOUCH_ID -> "👆"
-                            BiometricType.OPTIC_ID -> "👁️"
-                            else -> "🔑"
-                        },
-                        fontSize = 22.sp
-                    )
+                    Text("🖐️", fontSize = 22.sp)
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = when (state.biometricType) {
-                            BiometricType.FACE_ID -> "Log In with Face ID"
-                            BiometricType.TOUCH_ID -> "Log In with Touch ID"
-                            BiometricType.OPTIC_ID -> "Log In with Optic ID"
-                            else -> "Log In with Biometrics"
-                        },
+                        text = "Log In with Biometrics",
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
@@ -157,8 +131,8 @@ actual fun PlatformBiometricView(
                         text = when (result) {
                             is BiometricResult.Canceled -> "Authentication canceled"
                             is BiometricResult.Failed -> "Authentication failed. Try again."
-                            is BiometricResult.NotAvailable -> "Biometrics unavailable"
-                            is BiometricResult.NotEnrolled -> "Not enrolled in iOS Settings"
+                            is BiometricResult.NotAvailable -> "Biometric hardware unavailable"
+                            is BiometricResult.NotEnrolled -> "No biometrics registered on device"
                             is BiometricResult.Error -> result.message
                         },
                         color = MaterialTheme.colorScheme.error,

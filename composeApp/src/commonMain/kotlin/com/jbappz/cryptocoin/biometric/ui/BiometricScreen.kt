@@ -38,7 +38,7 @@ fun BiometricScreen(
         }
     }
 
-    PlatformBiometricView(
+    PlatformBiometricScreenContent(
         state = state,
         onAuthenticateClick = { viewModel.authenticate() },
         modifier = modifier
