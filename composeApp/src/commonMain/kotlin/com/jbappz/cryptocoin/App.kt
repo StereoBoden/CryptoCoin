@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.jbappz.cryptocoin.biometric.ui.BiometricScreen
 import com.jbappz.cryptocoin.coins.ui.CoinsListScreen
 import com.jbappz.cryptocoin.navigation.Route
 import com.jbappz.cryptocoin.portfolio.ui.PortfolioScreen
@@ -19,8 +20,18 @@ fun App() {
 
         NavHost(
             navController = navController,
-            startDestination = Route.Portfolio
+            startDestination = Route.BiometricAuth
         ) {
+            composable<Route.BiometricAuth> {
+                BiometricScreen(
+                    onLoginSuccess = {
+                        navController.navigate(Route.Portfolio) {
+                            popUpTo<Route.BiometricAuth> { inclusive = true }
+                        }
+                    }
+                )
+            }
+
             composable<Route.Portfolio> {
                 PortfolioScreen(
                     onCoinItemClicked = { coinId ->

@@ -6,6 +6,7 @@ import com.jbappz.cryptocoin.database.portfolio.PortfolioDatabase
 import com.jbappz.cryptocoin.portfolio.data.local.getPortfolioDatabaseBuilder
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
+import kotlin.jvm.JvmName
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module

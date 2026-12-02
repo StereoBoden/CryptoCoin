@@ -11,5 +11,5 @@ import org.koin.dsl.module
 
 actual val platformModule = module {
     single<HttpClientEngine> { Darwin.create() }
-    singleOf(::getPortfolioDatabaseBuilder).bind< RoomDatabase.Builder<PortfolioDatabase>>()
+    singleOf(::getPortfolioDatabaseBuilder).bind<RoomDatabase.Builder<PortfolioDatabase>>()
 }
