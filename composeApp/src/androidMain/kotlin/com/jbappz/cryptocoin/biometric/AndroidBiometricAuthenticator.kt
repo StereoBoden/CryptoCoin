@@ -1,6 +1,7 @@
 package com.jbappz.cryptocoin.biometric
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -39,7 +40,19 @@ class AndroidBiometricAuthenticator(
         return BiometricType.NONE
     }
 
+    /**
+     * Initiates biometric authentication by resolving the host [FragmentActivity] from [context]
+     * using [findFragmentActivity] and displaying a Jetpack [BiometricPrompt].
+     *
+     * @return [BiometricResult.Success] on successful authentication, [BiometricResult.Canceled] when
+     * dismissed by the user, [BiometricResult.NotAvailable] / [BiometricResult.NotEnrolled] on hardware or enrollment
+     * issues, or [BiometricResult.Error] if [FragmentActivity] cannot be found or another error occurs.
+     */
     override suspend fun authenticate(): BiometricResult {
+        // Attempts to resolve a FragmentActivity required by BiometricPrompt from the Context wrapper hierarchy.
+        val activity = context.findFragmentActivity()
+            ?: return BiometricResult.Error("FragmentActivity is required for biometric authentication")
+
         return suspendCancellableCoroutine { continuation ->
             val executor = ContextCompat.getMainExecutor(context)
             val callback = object : BiometricPrompt.AuthenticationCallback() {
@@ -72,9 +85,9 @@ class AndroidBiometricAuthenticator(
                 }
             }
 
-            val prompt = BiometricPrompt(context as FragmentActivity, executor, callback)
+            val prompt = BiometricPrompt(activity, executor, callback)
             val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                .setTitle("Biometric Authentication")
+                .setTitle("Biometric Authentication")  // TODO: Add strings to strings.xml
                 .setSubtitle("Authenticate using biometrics")
                 .setNegativeButtonText("Cancel")
                 .build()
@@ -85,5 +98,21 @@ class AndroidBiometricAuthenticator(
 
             prompt.authenticate(promptInfo)
         }
+    }
+
+    /**
+     * Recursively traverses the [Context] wrapper hierarchy to locate an enclosing [FragmentActivity].
+     *
+     * AndroidX [BiometricPrompt] requires a [FragmentActivity] instance to attach its internal lifecycle fragment.
+     * When using Jetpack Compose or UI context wrappers, the provided [Context] may be wrapped inside
+     * one or more [ContextWrapper] instances. This tail-recursive function unwraps them until a
+     * [FragmentActivity] is found, or returns `null` if the context does not originate from a [FragmentActivity].
+     *
+     * @return The underlying [FragmentActivity] if present in the context chain, or `null` otherwise.
+     */
+    private tailrec fun Context.findFragmentActivity(): FragmentActivity? = when (this) {
+        is FragmentActivity -> this
+        is ContextWrapper -> baseContext.findFragmentActivity()
+        else -> null
     }
 }
