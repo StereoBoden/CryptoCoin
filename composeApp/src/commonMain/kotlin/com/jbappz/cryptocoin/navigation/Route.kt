@@ -14,4 +14,7 @@ sealed interface Route {
 
     @Serializable
     data class Sell(val coinId: String) : Route
+
+    @Serializable
+    data object BiometricAuth : Route
 }

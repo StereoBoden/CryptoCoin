@@ -37,6 +37,7 @@ kotlin {
         
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.biometric)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
         }

@@ -2,6 +2,7 @@
 package com.jbappz.cryptocoin.di
 
 import androidx.room.RoomDatabase
+import com.jbappz.cryptocoin.biometric.ui.BiometricViewModel
 import com.jbappz.cryptocoin.coins.data.KtorCoinsRemoteDataSource
 import com.jbappz.cryptocoin.coins.data.network.HttpClientFactory
 import com.jbappz.cryptocoin.coins.domain.CoinsRemoteDataSource
@@ -70,4 +71,7 @@ val sharedModule = module {
     singleOf(::SellCoinUseCase)
     viewModelOf(::BuyViewModel)
     viewModelOf(::SellViewModel)
+
+    // Biometrics
+    viewModelOf(::BiometricViewModel)
 }
