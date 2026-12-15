@@ -1,5 +1,6 @@
 package com.jbappz.cryptocoin.biometric
 
+import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
 import kotlinx.cinterop.alloc
@@ -11,8 +12,10 @@ import platform.Foundation.NSError
 import platform.LocalAuthentication.LAContext
 import platform.LocalAuthentication.LAErrorAppCancel
 import platform.LocalAuthentication.LAErrorAuthenticationFailed
+import platform.LocalAuthentication.LAErrorBiometryLockout
 import platform.LocalAuthentication.LAErrorBiometryNotAvailable
 import platform.LocalAuthentication.LAErrorBiometryNotEnrolled
+import platform.LocalAuthentication.LAErrorPasscodeNotSet
 import platform.LocalAuthentication.LAErrorSystemCancel
 import platform.LocalAuthentication.LAErrorUserCancel
 import platform.LocalAuthentication.LABiometryTypeFaceID
@@ -23,14 +26,14 @@ import kotlin.coroutines.resume
 
 class IOSBiometricAuthenticator : BiometricAuthenticator {
 
-    @OptIn(ExperimentalForeignApi::class)
+    @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
     override fun checkStatus(): BiometricStatus {
         val context = LAContext()
         return memScoped {
             val errorPtr = alloc<ObjCObjectVar<NSError?>>()
             val canEvaluate = context.canEvaluatePolicy(
                 LAPolicyDeviceOwnerAuthenticationWithBiometrics,
-                errorPtr.ptr
+                errorPtr.ptr,
             )
             if (canEvaluate) {
                 BiometricStatus.AVAILABLE
@@ -38,7 +41,8 @@ class IOSBiometricAuthenticator : BiometricAuthenticator {
                 val error = errorPtr.value
                 if (error != null) {
                     when (error.code) {
-                        LAErrorBiometryNotEnrolled -> BiometricStatus.NOT_ENROLLED
+                        LAErrorBiometryNotEnrolled,
+                        LAErrorPasscodeNotSet -> BiometricStatus.NOT_ENROLLED
                         LAErrorBiometryNotAvailable -> BiometricStatus.HARDWARE_UNAVAILABLE
                         else -> BiometricStatus.NOT_SUPPORTED
                     }
@@ -92,9 +96,12 @@ class IOSBiometricAuthenticator : BiometricAuthenticator {
                                 LAErrorSystemCancel,
                                 LAErrorAppCancel -> BiometricResult.Canceled
 
-                                LAErrorBiometryNotEnrolled -> BiometricResult.NotEnrolled
+                                LAErrorBiometryNotEnrolled,
+                                LAErrorPasscodeNotSet -> BiometricResult.NotEnrolled
+
                                 LAErrorBiometryNotAvailable -> BiometricResult.NotAvailable
                                 LAErrorAuthenticationFailed -> BiometricResult.Failed
+                                LAErrorBiometryLockout -> BiometricResult.Error("Biometrics locked out. Enter passcode to unlock.")
                                 else -> BiometricResult.Error(error.localizedDescription)
                             }
                         } else {
@@ -107,3 +114,4 @@ class IOSBiometricAuthenticator : BiometricAuthenticator {
         }
     }
 }
+

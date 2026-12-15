@@ -116,7 +116,7 @@ actual fun PlatformBiometricScreenContent(
             } else {
                 Button(
                     onClick = onAuthenticateClick,
-                    enabled = state.status == BiometricStatus.AVAILABLE,
+                    enabled = (state.status == BiometricStatus.AVAILABLE || state.status == BiometricStatus.NOT_ENROLLED),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF0A84FF),
                         contentColor = Color.White
@@ -150,23 +150,39 @@ actual fun PlatformBiometricScreenContent(
             }
 
             // Error or Status Notice
-            state.authResult?.let { result ->
-                if (result !is BiometricResult.Success) {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = when (result) {
-                            is BiometricResult.Canceled -> "Authentication canceled"
-                            is BiometricResult.Failed -> "Authentication failed. Try again."
-                            is BiometricResult.NotAvailable -> "Biometrics unavailable"
-                            is BiometricResult.NotEnrolled -> "Not enrolled in iOS Settings"
-                            is BiometricResult.Error -> result.message
-                        },
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center
-                    )
+            val statusOrResultText = when {
+                state.authResult != null -> when (val result = state.authResult) {
+                    is BiometricResult.Canceled -> "Authentication canceled"
+                    is BiometricResult.Failed -> "Authentication failed. Try again."
+                    is BiometricResult.NotAvailable -> "Biometrics unavailable"
+                    is BiometricResult.NotEnrolled -> "Not enrolled in iOS Settings"
+                    is BiometricResult.Error -> result.message
+                    is BiometricResult.Success -> null
                 }
+                state.status != BiometricStatus.AVAILABLE -> when (state.status) {
+                    BiometricStatus.NOT_ENROLLED -> when (state.biometricType) {
+                        BiometricType.FACE_ID -> "Face ID is not enrolled in iOS Settings"
+                        BiometricType.TOUCH_ID -> "Touch ID is not enrolled in iOS Settings"
+                        BiometricType.OPTIC_ID -> "Optic ID is not enrolled in iOS Settings"
+                        else -> "Biometrics is not enrolled in iOS Settings"
+                    }
+                    BiometricStatus.HARDWARE_UNAVAILABLE -> "Biometrics unavailable on this device"
+                    BiometricStatus.NOT_SUPPORTED -> "Biometric authentication not supported"
+                    BiometricStatus.AVAILABLE -> null
+                }
+                else -> null
+            }
+
+            statusOrResultText?.let { text ->
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = text,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
 }
+

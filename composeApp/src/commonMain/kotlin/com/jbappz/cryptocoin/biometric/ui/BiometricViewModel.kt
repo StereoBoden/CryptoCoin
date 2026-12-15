@@ -3,7 +3,6 @@ package com.jbappz.cryptocoin.biometric.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jbappz.cryptocoin.biometric.BiometricAuthenticator
-import com.jbappz.cryptocoin.biometric.BiometricPromptInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,7 +33,16 @@ class BiometricViewModel(
 
     fun authenticate() {
         viewModelScope.launch {
-            _state.update { it.copy(isAuthenticating = true, authResult = null) }
+            val status = authenticator.checkStatus()
+            val type = authenticator.getBiometricType()
+            _state.update {
+                it.copy(
+                    isAuthenticating = true,
+                    authResult = null,
+                    status = status,
+                    biometricType = type
+                )
+            }
             val result = authenticator.authenticate()
             _state.update {
                 it.copy(
@@ -49,3 +57,4 @@ class BiometricViewModel(
         _state.update { it.copy(authResult = null) }
     }
 }
+

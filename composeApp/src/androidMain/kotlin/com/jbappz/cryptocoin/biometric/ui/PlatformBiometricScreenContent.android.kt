@@ -105,7 +105,7 @@ actual fun PlatformBiometricScreenContent(
             } else {
                 Button(
                     onClick = onAuthenticateClick,
-                    enabled = state.status == BiometricStatus.AVAILABLE,
+                    enabled = (state.status == BiometricStatus.AVAILABLE || state.status == BiometricStatus.NOT_ENROLLED),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF2E6B4B),
                         contentColor = Color.White
@@ -126,22 +126,32 @@ actual fun PlatformBiometricScreenContent(
             }
 
             // Error or Status Notice
-            state.authResult?.let { result ->
-                if (result !is BiometricResult.Success) {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = when (result) {
-                            is BiometricResult.Canceled -> "Authentication canceled"
-                            is BiometricResult.Failed -> "Authentication failed. Try again."
-                            is BiometricResult.NotAvailable -> "Biometric hardware unavailable"
-                            is BiometricResult.NotEnrolled -> "No biometrics registered on device"
-                            is BiometricResult.Error -> result.message
-                        },
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center
-                    )
+            val statusOrResultText = when {
+                state.authResult != null -> when (val result = state.authResult) {
+                    is BiometricResult.Canceled -> "Authentication canceled"
+                    is BiometricResult.Failed -> "Authentication failed. Try again."
+                    is BiometricResult.NotAvailable -> "Biometric hardware unavailable"
+                    is BiometricResult.NotEnrolled -> "No biometrics registered on device"
+                    is BiometricResult.Error -> result.message
+                    is BiometricResult.Success -> null
                 }
+                state.status != BiometricStatus.AVAILABLE -> when (state.status) {
+                    BiometricStatus.NOT_ENROLLED -> "No biometrics registered on device"
+                    BiometricStatus.HARDWARE_UNAVAILABLE -> "Biometric hardware unavailable"
+                    BiometricStatus.NOT_SUPPORTED -> "Biometric authentication not supported"
+                    BiometricStatus.AVAILABLE -> null
+                }
+                else -> null
+            }
+
+            statusOrResultText?.let { text ->
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = text,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
